@@ -1,8 +1,8 @@
 ---
 title: Sectigo Mark Certificates Certificate Policy and Certification Practice Statement
-version: 1.0.2
+version: 1.0.3
 author: Sectigo Limited
-date: 10-Sep-2026
+date: 2026-12-21
 copyright_header: Copyright Notice
 copyright_notice: Copyright Sectigo Limited 2026. All rights reserved.
 copyright_body: No part of this publication may be reproduced, stored in or introduced into a retrieval system, or transmitted,in any form or by any means (electronic, mechanical, photocopying, recording or otherwise) without prior written permission of Sectigo Limited. Requests for any other permission to reproduce this Sectigo document (as well as requests for copies from Sectigo) must be addressed to
@@ -294,7 +294,7 @@ Capitalized terms used throughout this document shall have the meanings set fort
 | **MC Certificate Request** | A request from an Applicant to the CA requesting that the CA issue an MC Certificate to the Applicant, which request is validly authorized by the Applicant and signed by the Certificate Approver. |
 | **MC Mark** | The Mark Representation and Word Mark, if any, contained in a MAE’s Mark Certificate application. |
 | **MC Marks** | Any Mark permitted in a Mark Certificate by the Mark Certificate Requirements. |
-| **MC Terms** | The terms of use that apply to an MC Certificate and to the Mark Representation and related data contained in a Mark Certificate, as set out in Appendix D to these MC Requirements. |
+| **MC Terms** | The terms of use that apply to an MC Certificate and to the Mark Representation and related data contained in a Mark Certificate, as set out in Section 9.18 of this CP/CPS. |
 | **MCR** | Minimum Security Requirements for Issuance of Mark Certificates Requirements. |
 | **Modified Registered Trademark Certificate** | One type of Common Mark Certificate. |
 | **Multi-Factor Authentication** |  An authentication mechanism consisting of two or more of the following independent categories of credentials (i.e. factors) to verify the user’s identity for a login or other transaction: <br><br> 1. something the user knows (knowledge factor); <br> 2. something the user has (possession factor); and <br> 3. something the user is (inherence factor). Each factor is independent of the other(s). |
@@ -651,6 +651,23 @@ Sectigo SHALL perform Common Mark Certificate Verification in accordance with Se
 
 Sectigo SHALL perform Verified Mark Certificate Verification in accordance with Section 3.2.17 of the MC Requirements.
 
+### 3.2.11.Other Verification Requirements
+
+#### 3.2.11.1.Denied Lists and Other Legal Block lists
+
+Sectigo utilizes automated systems to verify whether the Applicant, Contract Signer, Certificate Approver, Applicant's Jurisdiction of Incorporation, Registration or Place of Business is on any government denied list, list of prohibited persons, or other list that prohibits doing business with such organization or person under the laws governing Sectigo. This includes, but is not limited, to US and UK block lists.
+
+Block lists are maintained internally and automatically updated. 
+
+### 3.2.12 Final Cross-Correlation and Due Diligence
+Sectigo reviews the results of its verification processes both individually and as a whole. After all verification procedures for a Mark Certificate application have been completed, Sectigo will have a second Validation Specialist, who did not collect any of the information relevant to the request, reviews all information and documentation assembled in support of the application and looks for discrepancies or details needing further explanation.
+
+If the second Validation Specialist determines any information to be wrong, incorrectly validated, out-of-date or otherwise not satisfactory to the norms of these Requirements, the request for issuance is rejected. 
+
+Sectigo does not issue a Mark Certificate if issuance would rely on information that Sectigo knows to be inaccurate. If satisfactory evidence or additional documentation is not received within a reasonable time, Sectigo declines the request and may notify the Applicant.
+
+If supporting documentation is in a language other than Sectigo’s normal operating language, Sectigo performs this review using employees under its control who have appropriate training, experience, and judgment and who meet the qualification requirements in Section 5.3. If those employees lack the necessary language skills, Sectigo may rely on translations of the relevant portions of the documentation provided by a Translator.
+
 ## 3.3.Identification and Authentication for Re-Key Requests
 
 Sectigo supports rekeys on:
@@ -828,6 +845,8 @@ Sectigo´s Certificate Systems:
 - do not backdate notBefore dates to avoid deadlines, prohibitions, or code-enforced restrictions.
 - have in place pre-issuance mechanisms to reduce the potential mis-issuances that may occur. The use of linting tools help to achieve this goal.
 - performs preissuance and postissuance linting using pkimetal linting tool, which integrates well-known linters.
+
+Before issuance of a Mark Certificate, Sectigo logs the Mark pre-certificate (including all the data included in the Subject field of the certificate plus the Mark Representation) to one or more public CT logs.
 
 ### 4.3.2.Notification to Subscriber by the CA of Issuance of Certificate
 
@@ -2029,8 +2048,11 @@ Sectigo Subscriber Certificates contain:
 - a non-critical extKeyUsage extension containing 1.3.6.1.5.5.7.3.31 (BrandIndicatorforMessageIdentification).
 - a non-critical authorityKeyIdentifier extension. The keyIdentifier field SHALL be present. authorityCertIssuer and authorityCertSerialNumber fields SHALL NOT
 be present.
-- a non-critical subjectAlternativeName
 - a non-critial subjectKeyIdentifier. It SHOULD contain a value that is derived from the Public Key included in the Subscriber Certificate.
+- a non-critical logotype extension. The extension contains a subjectLogo with LogotypeData element containing the Mark Representation asserted by the Subject of the Mark Certificate and verified by the CA. It embeds the image element in a "data:" URI.
+- a Subject Alternative Name extension as defined in Section 7.1.4.2.1
+- a Subject DN as defined in Section 7.1.4.2.2.
+- a non-critical signedCertificateTimestampList extension. 
  
 Optional: The Legal Entity Identifier (LEI) is a 20‐character, alpha‐numeric code used in accordance with ISO 17442‐1:2020, Clause 6 and ISO 17442‐2:2020, Clause 4. 
 
@@ -2080,6 +2102,41 @@ For every valid Certification Path (as defined by RFC 5280, Section 6):
 
 Sectigo represents that it followed the procedure set forth in its CP/CPS to verify that, as of the Certificate's issuance date, all of the Subject Information was accurate.
 
+##### 7.1.4.2.1.Subject Alternative Name Extension
+
+Sectigo Subscriber Certificates contain a Subject Alternative Name Extension. The extension contains one or more entries. Each entry is a dNSName containing a Fully-Qualified Domain Name. 
+
+##### 7.1.4.2.2.Subject Distinguished Name Fields
+
+Sectigo Subscriber Certificates contain a non-null Subject DN following the profile described in the table below:
+
+| **Attribute** | **Required** | **Contents** |
+| --- | --- | -------------- | 
+| commonName | Optional | When present, contains the contents of the organizationName or wordMark attribute. |
+| organizationName | Required | Contains the Subject's full legal organization name as verified under these Requirements. Sectigo MAY include information in this field that differs slightly from the verified name, such as common variations or abbreviations, provided that any abbreviations used are locally accepted abbreviations.<br><br> If the combination of names or the organization name by itself exceeds 64 characters, Sectigo MAY abbreviate parts of the organization name, and/or omit non-material words in the organization name in such a way that the text in this field does not exceed the 64-character limit.<br><br> An assumed name or DBA name used by the Subject MAY be included at the beginning of this field, provided that it is followed by the full legal organization name in parenthesis. |
+| streetAddress | Required | Contains the Subject’s street address information as verified under these Requirements. |
+| localityName | Optional. Required if the stateOrProvinceName attribute is absent. | Contains the Subject’s locality as verified under these Requirements. |
+| stateOrProvinceName | Optional. Required if the localityName attribute is absent. | Contains the Subject’s state or province as verified under these Requirements. |
+| postalCode | Optional | When present, contains the Subject’s postal code as verified under these Requirements. |
+| countryName | Required | Contains the Subject’s Country Code as verified under these Requirements. |
+| businessCategory | Required | Contains the Subject’s Business Category as verified under these Requirements. |
+| jurisdictionCountryName | Required | Contains the Subject’s Jurisdiction or Incorporation Country as verified under these Requirements. |
+| jurisdictionStateOrProvinceName | Conditional | Required when the Incorporation has been completed at the State or Province level or at the Locality level. When present, contains the Subject’s Jurisdiction or Incorporation State or Province as verified under these Requirements. |
+| jurisdictionLocalityName | Conditional | Required when the Incorporation has been completed at the Locality level. When present, contains the Subject’s Jurisdiction or Incorporation Locality Name as verified under these Requirements. |
+| serialNumber | Required | Contains the Subject’s Registration Number as verified under these Requirements. For entities for which a Registration Number is not provided, the date of Incorporation SHALL be added. For Government Entities that do not have a Registration Number or verifiable date of creation, appropriate language indicating a Government Entity is included. |
+| legalEntityIdentifier | Optional | When present, contains a 20-character alphanumeric LEI string from a valid LEI registration marked with designation FULLY_CORROBORATED. |
+| trademarkCountryOrRegionName | Conditional | Required if the markType attribute contains "Registered Mark", "Modified Registered Mark" or "Provisional Mark".<br><br> Prohibited otherwise. When present, contains the country or region of the Trademark Office that registered the Registered Mark. |
+| trademarkOfficeName | Conditional | Required if the markType attribute contains "Registered Mark", "Modified Registered Mark" or "Provisional Mark" and the applicable country/region has more than one IP agency where trademarks can be registered.<br><br> Optional if the markType attribute contains "Registered Mark", "Modified Registered Mark" or "Provisional Mark".<br><br> Prohibited otherwise. When present, contains the Trademark Office name listed in the Office column in the applicable WIPO directory. |
+| trademarkIdentifier |  Conditional | Required if the markType attribute contains "Registered Mark", "Modified Registered Mark" or "Provisional Mark".<br><br> Prohibited otherwise. When present, contains the identifier assigned by the Trademark Office to identify the Registered Mark or its application. |
+| wordMark | Optional | When present, contains a Word Mark or the word(s) included in a Combined Mark. |
+| organizationIdentifier | Optional | When present, contains a Registration Reference for a Legal Entity. |
+| markType | Required | Requires one of the following values, as verified in accordance to these Requirements: "Registered Mark", "Government Mark", "Prior Use Mark", "Modified Registered Mark", "Provisional Mark".
+| statuteLocalityName | Conditional | Required if the markType attribute contains "Government Mark" and the entity is established through a statute, regulartion, treaty of government action at the locality level. Prohibited otherwise. |
+| statuteStateOrProvinceName | Conditional | Required if the markType attribute contains "Government Mark" and the entity is established through a statute, regulartion, treaty of government action at the state or the locality level. Prohibited otherwise. |
+| statuteCountryName | Conditional | Required if the markType attribute contains "Government Mark". Prohibited otherwise. |
+| statuteCitation | Conditional | Required if the markType attribute contains "Government Mark". Prohibited otherwise. When present, contains the official statute, regulation, treaty of government action by which the Government Mark was granted or claimed, as verified in accordance to these Requirements. |
+| statuteURL | Conditional | Required if the markType attribute contains "Government Mark". Prohibited otherwise. When present, contains a HTTP/HTTPS URL where the official statute, regulation, treaty of government action by which the Government Mark was granted or claimed can be found. |
+
 #### 7.1.4.3.Subject Information – Root Certificates and Subordinate CA Certificates
 
 Sectigo represents that it followed the procedure set forth in its CP/CPS to verify that, as of the Certificate's issuance date, all of the Subject Information was accurate.
@@ -2102,9 +2159,7 @@ This field will be present and contains the Subject's two-letter ISO 3166-1 coun
 
 ### 7.1.5.Name Constraints
 
-Sectigo includes Name Constraints in Subordinate CA Certificates when relevant. Sectigo places Name Constraints in a non-critical nameConstraints extension within the CA certificate.
-
-Sectigo does not include the anyExtendedKeyUsage EKU in Name Constrained CA certificates.
+Sectigo does not include Name Constraints in Certificates issued under these Requirements.
 
 ### 7.1.6.Certificate Policy Object Identifier
 
@@ -2712,10 +2767,54 @@ Unless otherwise stated in this document, Subscribers shall exclusively be respo
 - Request the revocation of a Certificate in case of an occurrence that materially affects the integrity of a Sectigo Certificate.
 - For acts and omissions of partners and agents, they use to generate, retain, escrow, or destroy their Private Keys.
 
+### 9.18. MC Terms of Use (“MC Terms”)
+
+All Mark Asserting Entities (MAEs) are required, as a condition of being issued a Mark Certificate, to agree to these MC Terms. Any and all use, display, or reliance on any Mark Certificate (and any Mark Representation and any other data or information therein) by Consuming Entities, Relying Parties, and any other person, is subject to and conditional upon acceptance of these MC Terms. The OID 1.3.6.1.4.1.53087.1.1 in the Mark Certificate incorporates by reference these MC Terms. If any person does not agree to these MC Terms, such person may not obtain, use, publish, or rely upon any Mark Certificate or on any Mark Representation or any other data or information in a Mark Certificate.
+ 
+1. Definitions.
+Capitalized words will have meanings set out in Section 1.6 of the Mark Certificate Requirements.
+
+2. Limited Right to Reproduce and Display.
+The MAE hereby grants, subject to the terms, conditions and restrictions in the MC Requirements and these MC Terms:
+
+1. to the Issuing CA, a limited, non-exclusive, worldwide license to issue a Mark Certificate that contains the MC Marks and to log said certificate in a limited number ofCertificateTransparency Logs as required by the MC Requirements; and
+2. to Consuming Entities, a limited, non-exclusive, worldwide license to use the MC Marks in conjunction with internal logo recognition systems, and to host, store, reproduce, display, process, and modify as permitted by section 3.1 the MC Marks only in direct visual association with communications, correspondence, or services authored or provided by the MAE from or through one of the same domains included within the Mark Certificate’s Subject Alternative Name field; and
+3. to certificate transparency log operators if different from the Issuing CA, a limited, non-exclusive,worldwide license to retain a copy of and to reproduce the Mark Certificate tosupport a durablepublic record of those issued certificates, and for the purpose of permitting members of the public to audit the verification of Mark Certificates. 
+
+No other license is granted to any other party, or for any other use.
+
+3. License Restrictions and Conditions.
+Any Consuming Entity that incorporates or intends to incorporate the MC Marks obtained through an issued and published Mark Certificate into its products and services, agrees that its license to do so is subject to and conditional on the following:
+
+1. Quality Control, Same Treatment.
+The Consuming Entity may not distort at display time any Mark Representation obtained from a published Mark Certificate, change its colors or background, modify its transparency, or alter it in any way other than to adjust its size or scale, or to crop it in a manner consistent with cropping performed on other Mark Representations displayed in the same context. If a Consuming Entity displays a Word Mark obtained from a published Mark Certificate, it must do so in a neutral manner applied consistently to all Word Marks from all Mark Certificates that are shown in the same visual context. The Consuming Entity may display a Mark included in a Mark Certificate without also displaying a Word Mark included in the same Mark Certificate, but the Consuming Entity may not display a Word Mark included in a Mark Certificate without also displaying the Mark included in the same Mark Certificate.
+
+2. No Partnership or Relationships implied.
+Subject to an express agreement to the contrary between the Consuming Entity and the MAE, neither the MC Marks nor any other content of the Mark Certificate may be used or displayed in any way that reasonably implies any relationship between the ConsumingEntity and the MAE, beyond the bare licensor-licensee relationship created by these MC Terms. 
+
+3. CRL or OCSP Checks.
+Consuming Entities must check the Certificate Revocation Lists maintained by the CA or perform an on-line revocation status check using OCSP to determine whether a Mark Certificate has been revoked no less frequently than every 7 days.
+
+4. Lawful Use
+Consuming Entities may only use the Mark Representation in a Mark Certificate in accordance with applicable law.
+
+5. Sufficient Ownership or License.
+The MAE warrants that the MC Marks published via a Mark Certificate represent a Registered Mark (and Word Mark, if any) that the MAE owns or for which the MAE has obtained sufficient license to be able to grant the limited license in these MC Terms, and that it will immediately revoke the Mark Certificate if it no longer owns or has a sufficient license to the applicable Registered Mark (or Word Mark, if any). The MAE will defend and will be liable for any intellectual property or other claims against any Consuming Entity, Relying Party or CA that arise from the content of the MAE’s application for a Mark Certificate.
+
+6. No obligation to display.
+The MAE acknowledges that Consuming Entities are under no obligation to display the MC Marks in connection with content the MAE publishes that is associated with the domains the MAE owns or controls as a Domain Registrant, even if a communication or message is confirmed to be from the MAE and a suitable MC Mark can be obtained and safely displayed from the applicable Mark Certificate. Instead, Consuming Entities may choose to display the MC Marks in accordance with these MC Terms, or not display them, at their option.
+
+7. Termination.
+Immediately upon revocation or expiration of the Mark Certificate, the MAE will cease publishing or using the Mark Certificate, and the license granted to Consuming Entities in Section 2.2 above SHALL terminate. The license to a Consuming Entity in Section 2.2 above also terminates automatically and immediately upon breach of any provision of these MC Terms by the Consuming Entity. Consuming Entities must immediately cease any and all use of the MC Marks upon termination of the applicable license.
+
+8. Updates to MC Requirements and MC Terms.
+The MC Requirements and MC Terms may be updated from time to time. All parties agree that the version of the MC Requirements and MC Terms in effect at the time of issuance of a Mark Certificate SHALL apply through the date of expiration or revocation of the Mark Certificate (and, for those provisions that by their nature extend beyond the date of expiration or revocation, until the provisions no longer would apply by their terms). It is the responsibility of each entity who obtains, uses, publishes or relies upon a Mark Certificate to review and familiarize itself from time to time with any updated versions of the MC Requirements and MC Terms.
+
 # Appendix A: ChangeLog
 
 | Version | Change Description | Date |
 | --- | --- | --- |
 | 1.0.0 | First version according to the MC Requirements | 2026-03-24 |
-| 1.0.1 | Update Subscriber Certificate Policy OIDs | 7-Jul-2026 |
-| 1.0.2 | Update section 1.1 to include the CCADB Policy | 10-Sep-2026 |
+| 1.0.1 | Update Subscriber Certificate Policy OIDs | 2026-07-07 |
+| 1.0.2 | Update section 1.1 to include the CCADB Policy | 2026-09-10 |
+| 1.0.3 | Updates based on root store operator feedback,<br> Clarify Name Contrains are not allowed,<br>Add Subject DN profile,<br>Require CT log submission of pre-certificates,<br>Block list clarifications,<br>MC Terms incorporation,<br>Second Approval incorporated | 2026-12-21 |
